@@ -1,344 +1,515 @@
-(() => {
-'use strict';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let THREE, gsap, ScrollTrigger, Lenis;
 
-/* Optional assets: leave empty to skip. Example: photo:'assets/profile.jpg' */
-const CFG = {
-  photo: '',
-  video: '',
-  resume: '',
-  email: '',
-  github: 'https://github.com/Venkyvtu',
-  linkedin: 'https://www.linkedin.com/in/venkateswarlu-banka-902835196'
-};
 
-/* ---------- Data ---------- */
-const G = [
-  ['Programming', 'Core languages I build with.', [['Py', 'Python', 'Delta platform'], ['Jv', 'Java'], ['C', 'C'], ['JS', 'JavaScript']]],
-  ['Web', 'Front end and back end web development.', [['Ht', 'HTML'], ['Cs', 'CSS'], ['Re', 'React'], ['No', 'Node.js'], ['Ex', 'Express'], ['Jp', 'JSP'], ['Sv', 'Servlets']]],
-  ['Database', 'Relational, document and graph data stores.', [['My', 'MySQL'], ['Mg', 'MongoDB'], ['Sq', 'SQLite', 'Delta platform'], ['Ss', 'SQL Server', 'Delta platform'], ['N4', 'Neo4j']]],
-  ['AI / ML', 'Machine learning and computer vision.', [['Ml', 'Machine Learning'], ['Dl', 'Deep Learning'], ['Cv', 'Computer Vision', 'PPE kit detection'], ['Tf', 'TensorFlow'], ['Pt', 'PyTorch'], ['Oc', 'OpenCV', 'PPE kit detection'], ['Yo', 'YOLO', 'PPE kit detection']]],
-  ['Generative AI', 'LLM applications and agents.', [['Ll', 'LLMs', 'Delta platform'], ['Ga', 'Generative AI'], ['Aa', 'Agentic AI', 'Delta platform'], ['Lg', 'LangGraph', 'Delta platform'], ['Rg', 'RAG'], ['Pe', 'Prompt Engineering'], ['Gr', 'Guardrails'], ['Ao', 'AI Observability']]],
-  ['Cloud', 'AWS and Azure AI services.', [['Aw', 'AWS'], ['Br', 'Amazon Bedrock'], ['La', 'Lambda'], ['S3', 'S3'], ['Ct', 'CloudTrail'], ['Eb', 'EventBridge'], ['Xr', 'X-Ray'], ['Az', 'Azure OpenAI']]]
-];
+(function(){
+  'use strict';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const AG = [
-  ['Remittance Agent', ['Processes remittance advice', 'Extracts invoice numbers', 'Extracts ticket numbers', 'Extracts payment amounts', 'Extracts deductions', 'PDF/TXT processing', 'LLM-based extraction', 'Fallback parsing']],
-  ['Cash Application Agent', ['Matches payments with invoices', 'Uses deterministic matching', 'Uses pandas/data processing', 'Supports automated cash application decisions']],
-  ['Dispute Resolution Agent', []],
-  ['Refund Analysis Agent', []],
-  ['Revenue Leakage Agent', []]
-];
+  /* ---------- Mobile nav ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var primaryNav = document.getElementById('primaryNav');
+  navToggle.addEventListener('click', function(){
+    var isOpen = primaryNav.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    navToggle.innerHTML = isOpen ? "<i class='bx bx-x' aria-hidden=\"true\"></i>" : "<i class='bx bx-menu' aria-hidden=\"true\"></i>";
+  });
+  primaryNav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      primaryNav.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded','false');
+      navToggle.innerHTML = "<i class='bx bx-menu' aria-hidden=\"true\"></i>";
+    });
+  });
 
-/* Every field except t and tag is optional. Add prob, sol, mine, res, tech, feat to any project to expand its case study. */
-const P = [
-  { t: 'Delta Autonomous Revenue Assurance Platform', tag: 'Agentic AI', sum: 'Agentic AI for Revenue Assurance',
-    flow: AG.map(a => a[0]),
-    tech: ['Python', 'LangGraph', 'Groq', 'GPT-OSS-120B', 'Streamlit', 'Pandas', 'PyMuPDF', 'PaddleOCR', 'SQLite / SQL Server', 'Agentic AI'],
-    feat: ['Processes remittance advice from PDF and TXT files', 'LLM-based extraction of invoice numbers, ticket numbers, payment amounts and deductions, with fallback parsing', 'Deterministic matching of payments with invoices using pandas', 'Supports automated cash application decisions'] },
-  { t: 'PPE Kit Detection Using Deep Learning', tag: 'Computer Vision', sum: 'Detecting personal protective equipment with deep learning models.',
-    tech: ['YOLOv8n', 'YOLOv8s', 'YOLOv8m', 'Faster R-CNN', 'ResNet50', 'OpenCV', 'Computer Vision'],
-    res: 'YOLOv8m achieved approximately mAP@0.5 = 0.864.' },
-  { t: 'VMeet', tag: 'Video meeting app', sum: 'Video Meeting Application' },
-  { t: 'Banking Application', tag: 'Application' },
-  { t: 'Employee Time Tracker', tag: 'Application' },
-  { t: 'Bone Fracture Detection', tag: 'Detection' },
-  { t: 'Object Detection', tag: 'Detection' },
-  { t: 'Financial Management', tag: 'Application' },
-  { t: 'Text-to-Speech Converter', tag: 'Application' }
-];
+  /* ---------- Smooth scroll with header offset ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){
+    link.addEventListener('click', function(e){
+      var id = link.getAttribute('href');
+      if(id.length < 2) return;
+      var target = document.querySelector(id);
+      if(!target) return;
+      e.preventDefault();
+      var top = target.getBoundingClientRect().top + window.pageYOffset - 64;
+      if (portfolioLenis && !reduceMotion) portfolioLenis.scrollTo(target, { offset: -64 });
+      else window.scrollTo({top: top, behavior: reduceMotion ? 'auto' : 'smooth'});
+      history.pushState(null, '', id);
+    });
+  });
 
-/* ---------- Menu ---------- */
-const mb = $('#mb'), mn = $('#menu');
-const setMenu = o => {
-  mn.classList.toggle('open', o);
-  mb.setAttribute('aria-expanded', String(o));
-  mb.textContent = o ? 'CLOSE' : 'MENU';
-  document.body.style.overflow = o ? 'hidden' : '';
-  if (o) $('a', mn).focus();
-};
-mb.addEventListener('click', () => setMenu(!mn.classList.contains('open')));
-mn.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-addEventListener('keydown', e => {
-  if (e.key === 'Escape' && mn.classList.contains('open')) { setMenu(false); mb.focus(); }
-});
-
-/* ---------- Reveal ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-}), { threshold: .15 });
-$$('.rv').forEach(x => RM ? x.classList.add('in') : io.observe(x));
-const abIo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
-$$('.ab-l').forEach(x => RM ? x.classList.add('on') : abIo.observe(x));
-
-/* ---------- Hero network + optional video ---------- */
-const cv = $('#net'), cx = cv.getContext('2d');
-let W = 0, H = 0, pts = [], heroVis = true, mx = -999, my = -999;
-function sizeNet() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  W = cv.clientWidth; H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const n = W < 700 ? 28 : 56;
-  pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 }));
-  if (RM) frame();
-}
-function frame() {
-  if (heroVis && !document.hidden) {
-    cx.clearRect(0, 0, W, H);
-    cx.fillStyle = '#fff';
-    for (const p of pts) {
-      if (!RM) { p.x += p.vx; p.y += p.vy; }
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-      cx.globalAlpha = .5;
-      cx.fillRect(p.x - 1, p.y - 1, 2, 2);
-    }
-    cx.strokeStyle = '#fff';
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if (d < 130) { cx.globalAlpha = (1 - d / 130) * .22; cx.beginPath(); cx.moveTo(pts[i].x, pts[i].y); cx.lineTo(pts[j].x, pts[j].y); cx.stroke(); }
-      }
-      const dm = Math.hypot(pts[i].x - mx, pts[i].y - my);
-      if (dm < 170) { cx.globalAlpha = (1 - dm / 170) * .5; cx.beginPath(); cx.moveTo(pts[i].x, pts[i].y); cx.lineTo(mx, my); cx.stroke(); }
-    }
-    cx.globalAlpha = 1;
+  /* ---------- Active nav link on scroll ---------- */
+  var navLinks = Array.prototype.slice.call(primaryNav.querySelectorAll('a'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function updateActiveNav(){
+    var scrollPos = window.pageYOffset + 110;
+    var current = sections[0];
+    sections.forEach(function(sec){ if(sec.offsetTop <= scrollPos) current = sec; });
+    navLinks.forEach(function(a){ a.classList.toggle('is-active', a.getAttribute('href') === '#' + current.id); });
   }
-  if (!RM) requestAnimationFrame(frame);
-}
-sizeNet();
-if (!RM) requestAnimationFrame(frame);
-new IntersectionObserver(es => { heroVis = es[0].isIntersecting; }).observe($('#home'));
-$('#home').addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-$('#home').addEventListener('pointerleave', () => { mx = my = -999; });
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
 
-if (CFG.video) {
-  const v = $('#hv');
-  v.addEventListener('canplay', () => { v.classList.add('on'); if (!RM) v.play().catch(() => {}); }, { once: true });
-  v.preload = 'auto'; v.src = CFG.video;
-}
+  /* ---------- Scroll reveal ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+      });
+    }, {threshold:.15});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('is-visible'); });
+  }
 
-/* ---------- Cursor + hero parallax ---------- */
-if (FINE && !RM) {
-  document.body.classList.add('cur');
-  const d = el('div', 'cd'), r = el('div', 'cr');
-  d.setAttribute('aria-hidden', 'true'); r.setAttribute('aria-hidden', 'true');
-  document.body.append(d, r);
-  const l1 = $('.l1'), l2 = $('.l2');
-  let x = 0, y = 0, rx = 0, ry = 0, tx = 0, ty = 0, px = 0, py = 0;
-  addEventListener('pointermove', e => {
-    x = e.clientX; y = e.clientY; tx = x / innerWidth - .5; ty = y / innerHeight - .5;
-    d.style.transform = `translate3d(${x}px,${y}px,0)`;
-  }, { passive: true });
-  document.addEventListener('pointerover', e => {
-    r.classList.toggle('h', !!e.target.closest('a,button,input,.card'));
-    r.classList.toggle('p', !!e.target.closest('.pr,.hc,.fe'));
+  /* ---------- Back to top ---------- */
+  var backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', function(){
+    backToTop.classList.toggle('is-visible', window.pageYOffset > 500);
+  }, {passive:true});
+  backToTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
   });
-  (function loop() {
-    rx += (x - rx) * .16; ry += (y - ry) * .16;
-    r.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-    if (heroVis) {
-      px += (tx - px) * .07; py += (ty - py) * .07;
-      l1.style.transform = `translate3d(${px * 46}px,${py * 18}px,0)`;
-      l2.style.transform = `translate3d(${px * -34}px,${py * -12}px,0)`;
+
+  /* ---------- Typing effect for role line ---------- */
+  var roleText = document.getElementById('roleText');
+  var roles = ['Software Developer', 'AI/ML Engineer', 'Generative AI Developer', 'Agentic AI Developer'];
+  if(reduceMotion){
+    roleText.textContent = roles.join(' · ');
+  } else {
+    var ri = 0, ci = 0, deleting = false;
+    function tick(){
+      var word = roles[ri];
+      if(!deleting){
+        ci++;
+        roleText.textContent = word.slice(0, ci);
+        if(ci === word.length){ deleting = true; setTimeout(tick, 1400); return; }
+      } else {
+        ci--;
+        roleText.textContent = word.slice(0, ci);
+        if(ci === 0){ deleting = false; ri = (ri + 1) % roles.length; }
+      }
+      setTimeout(tick, deleting ? 45 : 85);
     }
-    requestAnimationFrame(loop);
-  })();
-}
+    tick();
+  }
 
-/* ---------- ID card ---------- */
-const card = $('#card'), cw = $('#cw'), ff = $('#ff'), fb = $('#fb'), flipBtn = $('#flip');
-let flipped = false, tilt = [0, 0, 0, 0];
-const drawCard = () => { card.style.transform = `translate3d(${tilt[2]}px,${tilt[3]}px,0) rotateX(${tilt[0]}deg) rotateY(${tilt[1] + (flipped ? 180 : 0)}deg)`; };
-const flip = () => {
-  flipped = !flipped;
-  ff.toggleAttribute('inert', flipped); fb.toggleAttribute('inert', !flipped);
-  flipBtn.setAttribute('aria-pressed', String(flipped));
-  drawCard();
-};
-card.addEventListener('click', e => { if (!e.target.closest('a')) flip(); });
-flipBtn.addEventListener('click', flip);
-if (FINE && !RM) {
-  cw.addEventListener('pointermove', e => {
-    const r = card.getBoundingClientRect();
-    const px = clamp((e.clientX - r.left) / r.width, -.3, 1.3) - .5, py = clamp((e.clientY - r.top) / r.height, -.3, 1.3) - .5;
-    card.style.transition = 'transform .12s linear';
-    tilt = [-py * 18, px * 22, px * 14, py * 14]; drawCard();
+  /* ---------- Animated stat counters ---------- */
+  var statEls = document.querySelectorAll('.stat-num');
+  function animateCount(el){
+    var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if(reduceMotion){ el.textContent = target; return; }
+    var start = 0, duration = 1200, startTime = null;
+    function step(ts){
+      if(!startTime) startTime = ts;
+      var progress = Math.min((ts - startTime) / duration, 1);
+      el.textContent = Math.floor(progress * (target - start) + start);
+      if(progress < 1) requestAnimationFrame(step); else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+  if('IntersectionObserver' in window){
+    var statIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ animateCount(entry.target); statIo.unobserve(entry.target); }
+      });
+    }, {threshold:.6});
+    statEls.forEach(function(el){ statIo.observe(el); });
+  } else {
+    statEls.forEach(animateCount);
+  }
+
+  /* ---------- Project filtering ---------- */
+  var filterBtns = document.querySelectorAll('.filter-btn');
+  var filterable = document.querySelectorAll('#projectsGrid .project-card, .delta-feature');
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filterBtns.forEach(function(b){ b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      var filter = btn.getAttribute('data-filter');
+      filterable.forEach(function(card){
+        var cats = (card.getAttribute('data-category') || '').split(' ');
+        var show = filter === 'all' || cats.indexOf(filter) !== -1;
+        card.classList.toggle('is-hidden', !show);
+      });
+    });
   });
-  cw.addEventListener('pointerleave', () => { card.style.transition = ''; tilt = [0, 0, 0, 0]; drawCard(); });
-}
-if (CFG.photo) {
-  const img = new Image();
-  img.alt = 'Portrait of Banka Venkateswarlu'; img.loading = 'lazy';
-  img.addEventListener('load', () => $('#ph').replaceChildren(img));
-  img.src = CFG.photo;
-}
 
-/* ---------- Skills periodic table ---------- */
-const pt = $('#pt'), info = $('#info');
-let num = 0;
-G.forEach(([g, desc, items]) => {
-  const s = el('section', 'grp');
-  s.setAttribute('aria-label', g);
-  s.append(el('h3', null, g));
-  const row = el('div', 'els');
-  items.forEach(([sym, name, use]) => {
-    num++;
-    const b = el('button', 'elm');
-    b.type = 'button';
-    b.append(el('i', null, String(num)), el('b', null, sym), el('span', null, name));
-    const show = () => {
-      info.replaceChildren(el('strong', null, name), el('span', null, 'Category: ' + g), el('span', null, desc), el('span', null, 'Where I used it: ' + (use || 'Part of my skill set')));
-      $$('.elm.on').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-    };
-    b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
-    row.append(b);
-  });
-  s.append(row); pt.append(s);
-});
-
-/* ---------- Delta agent flow ---------- */
-const flow = $('#flow'), agp = $('#ag');
-AG.forEach(([name, items], i) => {
-  const li = el('li');
-  li.style.setProperty('--d', (i * .7) + 's');
-  const b = el('button', 'ag', name);
-  b.type = 'button';
-  const show = () => {
-    const box = [el('strong', null, name)];
-    if (items.length) { const ul = el('ul'); items.forEach(t => ul.append(el('li', null, t))); box.push(ul); }
-    else box.push(el('span', null, 'One stage of the Delta agent workflow.'));
-    agp.replaceChildren(...box);
-    $$('.ag.on').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
+  /* ---------- Project detail modal ---------- */
+  var projectData = {
+    delta: {
+      title: 'Delta — Autonomous Revenue Assurance Platform',
+      tags: ['Python','LangGraph','Groq LLM','GPT-OSS-120B','Streamlit','Pandas','PyMuPDF','PaddleOCR','SQLite'],
+      overview: 'An AI-powered Revenue Assurance Platform prototype built around the Order-to-Cash process, using a chain of LangGraph-orchestrated agents.',
+      problem: 'Reconciling remittance advice against invoices, and routing disputes/refunds/leakage, is a manual, multi-step process that is easy to get wrong at scale.',
+      solution: 'A LangGraph-orchestrated pipeline of specialised agents — Remittance, Cash Application, Dispute Resolution, Refund Analysis and Revenue Leakage — each handling one stage of the workflow, coordinated through a Streamlit interface.',
+      features: [
+        'Remittance Agent: LLM-based extraction of invoice numbers, ticket numbers, amounts and deductions, with fallback parsing and PDF/TXT support',
+        'Cash Application Agent: deterministic, pandas-based matching against invoice data for automated cash-application decisions',
+        'Dispute Resolution, Refund Analysis and Revenue Leakage agents extending the pipeline end-to-end',
+        'LangGraph-based orchestration across the full agent chain'
+      ],
+      contribution: 'Designed the agent pipeline and orchestration flow, and implemented the extraction and matching logic for the core agents.',
+      results: 'A working end-to-end prototype demonstrating automated remittance-to-resolution processing.',
+      github: null, demo: null
+    },
+    ppe: {
+      title: 'PPE Kit Detection Using Deep Learning',
+      tags: ['YOLOv8','YOLOv8n','YOLOv8s','YOLOv8m','Faster R-CNN','ResNet50','OpenCV'],
+      overview: 'A computer-vision project comparing multiple deep learning architectures for detecting personal protective equipment in images.',
+      problem: 'Manually verifying PPE compliance from footage or images is slow and inconsistent.',
+      solution: 'Trained and evaluated several YOLOv8 variants (n/s/m) alongside a Faster R-CNN model with a ResNet50 backbone, using OpenCV for image processing.',
+      features: [
+        'Multiple YOLOv8 variants benchmarked against Faster R-CNN + ResNet50',
+        'OpenCV-based image preprocessing pipeline',
+        'Model evaluation using standard object-detection metrics'
+      ],
+      contribution: 'Trained and evaluated each model variant and compared results across architectures.',
+      results: 'YOLOv8m achieved approximately 0.864 mAP@0.5 in project evaluation, the strongest result among the variants tested.',
+      github: null, demo: null
+    },
+    tts: {
+      title: 'Text to Speech Converter',
+      tags: ['Python','TensorFlow','NLP'],
+      overview: 'A Text to Speech (TTS) converter that transforms written text into spoken words with a natural, human-like delivery.',
+      problem: 'Turning arbitrary written text into clear, natural-sounding audio requires more than basic text-to-phoneme mapping.',
+      solution: 'Applied NLP and deep learning techniques with TensorFlow to synthesize speech from input text.',
+      features: ['Text-to-speech synthesis pipeline', 'Built with TensorFlow and core NLP techniques'],
+      contribution: 'Built the conversion pipeline from text input through to synthesized audio output.',
+      results: null,
+      github: 'https://github.com/Venkyvtu/text-to-voice-converter', demo: null
+    },
+    banking: {
+      title: 'Banking Application',
+      tags: ['Java','JSP','MySQL'],
+      overview: 'A comprehensive banking application for user registration, account management and transaction handling.',
+      problem: 'Core banking operations need a secure, structured system for managing accounts and transactions.',
+      solution: 'A Java/JSP web application backed by MySQL, covering registration, account management and transactions with secure data handling.',
+      features: ['User registration and account management', 'Transaction handling', 'Secure data management with MySQL'],
+      contribution: 'Implemented the application logic and database design using Java, JSP and MySQL.',
+      results: null,
+      github: 'https://github.com/Venkyvtu/banking_app', demo: null
+    },
+    worklog: {
+      title: 'Employee Work Log',
+      tags: ['Java','JSP','MySQL'],
+      overview: 'A system to track employees\' work hours, tasks and productivity.',
+      problem: 'Businesses need accurate, efficient record-keeping for employee time and task management.',
+      solution: 'A Java/JSP application backed by MySQL for logging hours, tasks and productivity data.',
+      features: ['Work hour tracking', 'Task logging', 'Productivity record-keeping'],
+      contribution: 'Built the application using Java, JSP and MySQL.',
+      results: null,
+      github: null, demo: null
+    },
+    bone: {
+      title: 'Bone Fracture Detection',
+      tags: ['Python','TensorFlow','OpenCV'],
+      overview: 'A machine learning system using a CNN to analyze medical images and detect bone fractures.',
+      problem: 'Reading X-rays for fractures is time-intensive and benefits from an automated first pass.',
+      solution: 'A CNN-based image classification model trained with TensorFlow and OpenCV for preprocessing, intended as a diagnostic aid.',
+      features: ['CNN-based fracture classification', 'OpenCV image preprocessing'],
+      contribution: 'Built and trained the CNN model and preprocessing pipeline.',
+      results: null,
+      github: 'https://github.com/Venkyvtu/ML-project-on-bone-facture', demo: null
+    },
+    objdet: {
+      title: 'Object Detection',
+      tags: ['Python','OpenCV','Computer Vision'],
+      overview: 'A real-time object detection system for identifying and tracking objects in video feeds.',
+      problem: 'Identifying and tracking multiple objects in a live video feed in real time.',
+      solution: 'An OpenCV-based pipeline for real-time detection and tracking with image processing techniques.',
+      features: ['Real-time detection in video feeds', 'Object tracking across frames'],
+      contribution: 'Implemented the detection and tracking pipeline with OpenCV.',
+      results: null,
+      github: 'https://github.com/Venkyvtu/object-recognization', demo: null
+    },
+    finance: {
+      title: 'Financial Management',
+      tags: ['PHP','MySQL','JavaScript'],
+      overview: 'A web application for tracking personal expenses, managing budgets and generating financial reports.',
+      problem: 'Individuals need a simple way to track spending and see it summarised into a budget picture.',
+      solution: 'A PHP/MySQL web app with JavaScript-driven interactivity for entering expenses and generating reports.',
+      features: ['Expense tracking', 'Budget management', 'Financial reporting'],
+      contribution: 'Built the application end-to-end with PHP, MySQL and JavaScript.',
+      results: null,
+      github: 'https://github.com/Venkyvtu/financial', demo: null
+    }
   };
-  b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
-  li.append(b); flow.append(li);
-});
 
-/* ---------- Projects + case study dialog ---------- */
-const dlg = $('#cs'), cbody = $('#cbody');
-let lastFocus = null;
-const pl = $('#pl');
-P.forEach((p, i) => {
-  const li = el('li'), b = el('button', 'pr');
-  b.type = 'button'; b.dataset.open = i; b.setAttribute('aria-haspopup', 'dialog');
-  b.append(el('b', null, p.t), el('span', null, p.tag));
-  li.append(b); pl.append(li);
-});
-function section(title, nodes, i) {
-  const s = el('section', 'cs-s');
-  s.style.animationDelay = (i * 80) + 'ms';
-  s.append(el('h3', null, title), ...nodes);
-  return s;
-}
-const list = (a, ord) => { const u = el(ord ? 'ol' : 'ul'); a.forEach(t => u.append(el('li', null, t))); return u; };
-function openCase(i) {
-  const p = P[i];
-  lastFocus = document.activeElement;
-  $('#cst').textContent = p.t;
-  const parts = [['PROJECT', [el('p', null, p.sum || p.tag)]]];
-  if (p.prob) parts.push(['PROBLEM', [el('p', null, p.prob)]]);
-  if (p.sol) parts.push(['SOLUTION', [el('p', null, p.sol)]]);
-  if (p.flow) parts.push(['ARCHITECTURE', [list(p.flow, true)]]);
-  if (p.tech) parts.push(['TECHNOLOGIES', [list(p.tech)]]);
-  if (p.feat) parts.push(['KEY FEATURES', [list(p.feat)]]);
-  if (p.mine) parts.push(['MY CONTRIBUTION', [el('p', null, p.mine)]]);
-  if (p.res) parts.push(['RESULTS', [el('p', null, p.res)]]);
-  const a = el('a', null, 'More on GitHub');
-  a.href = CFG.github; a.target = '_blank'; a.rel = 'noopener';
-  parts.push(['CODE', [a]]);
-  cbody.replaceChildren(...parts.map((x, n) => section(x[0], x[1], n)));
-  dlg.showModal();
-  document.body.style.overflow = 'hidden';
-  dlg.scrollTop = 0;
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-open]');
-  if (b) openCase(+b.dataset.open);
-});
-$('#cb').addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('close', () => { document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); });
+  var overlay = document.getElementById('modalOverlay');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalTags = document.getElementById('modalTags');
+  var modalBody = document.getElementById('modalBody');
+  var modalActions = document.getElementById('modalActions');
+  var modalClose = document.getElementById('modalClose');
+  var lastFocused = null;
 
-/* ---------- Horizontal scroll sections ---------- */
-const hs = $$('[data-hs]').map(s => ({ s, t: $('.hs-track', s), d: 0 }));
-function layoutHS() {
-  const nat = innerWidth < 800 || RM;
-  hs.forEach(o => {
-    o.s.classList.toggle('nat', nat);
-    if (nat) { o.s.style.height = ''; o.t.style.transform = ''; return; }
-    o.d = Math.max(0, o.t.scrollWidth - innerWidth);
-    o.s.style.height = (o.d + innerHeight) + 'px';
+  function sectionHTML(label, content){
+    if(!content) return '';
+    return '<div class="modal-section"><h4>' + label + '</h4><p>' + content + '</p></div>';
+  }
+  function listHTML(label, items){
+    if(!items || !items.length) return '';
+    return '<div class="modal-section"><h4>' + label + '</h4><ul>' + items.map(function(i){return '<li>'+i+'</li>';}).join('') + '</ul></div>';
+  }
+
+  function openModal(key){
+    var data = projectData[key];
+    if(!data) return;
+    lastFocused = document.activeElement;
+    modalTitle.textContent = data.title;
+    modalTags.innerHTML = data.tags.map(function(t){ return '<span>'+t+'</span>'; }).join('');
+    modalBody.innerHTML =
+      sectionHTML('Overview', data.overview) +
+      sectionHTML('Problem', data.problem) +
+      sectionHTML('Solution', data.solution) +
+      listHTML('Key features', data.features) +
+      sectionHTML('My contribution', data.contribution) +
+      sectionHTML('Results', data.results);
+    var actions = '';
+    if(data.github) actions += '<a href="'+data.github+'" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="bx bxl-github"></i> GitHub</a>';
+    if(data.demo) actions += '<a href="'+data.demo+'" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="bx bx-play"></i> Live demo</a>';
+    modalActions.innerHTML = actions;
+    overlay.classList.add('is-open');
+    document.body.classList.add('modal-lock');
+    modalClose.focus();
+  }
+  function closeModal(){
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('modal-lock');
+    if(lastFocused) lastFocused.focus();
+  }
+  document.querySelectorAll('[data-modal-open]').forEach(function(btn){
+    btn.addEventListener('click', function(){ openModal(btn.getAttribute('data-modal-open')); });
   });
-  tickHS();
-}
-function tickHS() {
-  hs.forEach(o => {
-    if (o.s.classList.contains('nat')) return;
-    const r = o.s.getBoundingClientRect();
-    const p = clamp(-r.top / Math.max(1, o.s.offsetHeight - innerHeight), 0, 1);
-    o.t.style.transform = `translate3d(${-p * o.d}px,0,0)`;
+  modalClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+    if(e.key === 'Tab' && overlay.classList.contains('is-open')){
+      var focusables = overlay.querySelectorAll('button, a[href]');
+      if(!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
   });
-}
-let tick = false;
-addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { tickHS(); tick = false; }); } }, { passive: true });
-let rt;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { sizeNet(); layoutHS(); }, 120); });
-layoutHS();
-addEventListener('load', layoutHS);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sizeNet(); layoutHS(); });
-/* keep focused cards in view while horizontal sections are pinned */
-hs.forEach(o => o.t.addEventListener('focusin', e => {
-  if (o.s.classList.contains('nat')) return;
-  const c = e.target.closest('.hc'); if (!c) return;
-  const top = o.s.offsetTop + (c.offsetLeft / Math.max(1, o.d)) * (o.s.offsetHeight - innerHeight);
-  scrollTo({ top, behavior: 'auto' });
-}));
 
-/* ---------- Terminal ---------- */
-const out = $('#out'), tf = $('#tf'), ti = $('#ti'), tm = $('#tm');
-const print = (t, c) => { out.append(el('div', 'ln' + (c ? ' ' + c : ''), t)); tm.scrollTop = tm.scrollHeight; };
-const CMD = {
-  help: () => ['Commands: help, about, skills, projects, contact, whoami, focus, stack, status, clear'],
-  whoami: () => ['Banka Venkateswarlu'],
-  about: () => ['Software Developer and AI/ML Engineer.', 'B.Tech Computer Science Engineering, Vel Tech University, Chennai.', 'Building Generative AI and Agentic AI applications.'],
-  focus: () => ['Generative AI', 'Agentic AI', 'Software Development'],
-  stack: () => ['Python', 'Java', 'React', 'Node.js', 'LangGraph', 'AWS', 'Azure OpenAI'],
-  status: () => ['Building intelligent applications...'],
-  skills: () => G.map(g => g[0] + ': ' + g[2].map(i => i[1]).join(', ')),
-  projects: () => P.map((p, i) => (i + 1) + '. ' + p.t),
-  contact: () => ['GitHub: ' + CFG.github, 'LinkedIn: ' + CFG.linkedin].concat(CFG.email ? ['Email: ' + CFG.email] : [])
-};
-print('$ whoami', 'cm'); CMD.whoami().forEach(l => print(l));
-print('Type "help" to see commands.');
-tf.addEventListener('submit', e => {
-  e.preventDefault();
-  const c = ti.value.trim().toLowerCase();
-  ti.value = '';
-  if (!c) return;
-  if (c === 'clear') { out.replaceChildren(); return; }
-  print('$ ' + c, 'cm');
-  if (CMD[c]) CMD[c]().forEach(l => print(l));
-  else print('command not found: ' + c + '. Type "help".');
-});
-tm.addEventListener('click', () => { if (!getSelection().toString()) ti.focus({ preventScroll: true }); });
+  /* ---------- Contact form (frontend-only) ---------- */
+  var form = document.getElementById('contactForm');
+  var status = document.getElementById('formStatus');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){
+      status.textContent = 'Please fill in every field with a valid email address.';
+      status.className = 'form-status is-visible';
+      return;
+    }
+    status.textContent = 'Message ready to send — connect a backend or email service to deliver it automatically. For now, feel free to email directly.';
+    status.className = 'form-status is-visible ok';
+    form.reset();
+  });
 
-/* ---------- Contact extras ---------- */
-const cl = $('#cl');
-const addLink = (label, href, ext) => {
-  const li = el('li'), a = el('a', null, label);
-  a.href = href;
-  if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
-  li.append(a); cl.prepend(li);
-};
-if (CFG.resume) { const li = el('li'), a = el('a', null, 'Resume'); a.href = CFG.resume; a.target = '_blank'; a.rel = 'noopener'; li.append(a); cl.append(li); }
-if (CFG.email) addLink('Email', 'mailto:' + CFG.email, false);
+  /* ---------- Footer year ---------- */
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  /* ---------- Hero graph pulse (respects reduced motion) ---------- */
+  if(!reduceMotion){
+    var pulseGroup = document.getElementById('pulseGroup');
+    if(pulseGroup){
+      var circles = pulseGroup.querySelectorAll('circle');
+      circles.forEach(function(c, i){
+        c.style.animation = 'pulseNode 2.6s ease-in-out ' + (i * .25) + 's infinite';
+      });
+      var styleTag = document.createElement('style');
+      styleTag.textContent = '@keyframes pulseNode{0%,100%{opacity:.75;}50%{opacity:1;}}';
+      document.head.appendChild(styleTag);
+    }
+  }
 })();
+
+/* ---------- Three.js centerpiece, particles, and scroll choreography ---------- */
+let portfolioLenis = null;
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = motionQuery.matches;
+const compactViewport = window.matchMedia('(max-width: 767px)').matches;
+const finePointer = window.matchMedia('(pointer: fine)').matches;
+const canvas = document.getElementById('webgl-canvas');
+let renderer, scene, camera, centerpiece, parallaxGroup, knotShell, particleLayers = [], pointerX = 0, pointerY = 0;
+
+function bootThreeExperience() {
+  if (!canvas || !window.WebGLRenderingContext) return;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !compactViewport, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, .1, 100);
+    camera.position.set(0, 0, 6.4);
+    scene.add(new THREE.AmbientLight(0x8da1ff, 1.45));
+    const keyLight = new THREE.DirectionalLight(0xffe4ce, 3.1);
+    keyLight.position.set(3, 4, 6); scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0x7c6cff, 14, 18, 2);
+    rimLight.position.set(-4, 1, -2); scene.add(rimLight);
+    const accentLight = new THREE.PointLight(0x35d8e8, 8, 16, 2);
+    accentLight.position.set(4, -3, 2); scene.add(accentLight);
+
+    centerpiece = new THREE.Group();
+    const knotGeometry = new THREE.TorusKnotGeometry(1.05, .31, 180, 18, 2, 3);
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x7773ff, metalness: .52, roughness: .19, transmission: .18, thickness: .7, clearcoat: 1, clearcoatRoughness: .12, emissive: 0x160f42, emissiveIntensity: .5 });
+    knotShell = new THREE.Mesh(knotGeometry, glass);
+    centerpiece.add(knotShell);
+    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(knotGeometry, 24), new THREE.LineBasicMaterial({ color: 0x9eebff, transparent: true, opacity: .42 }));
+    wire.scale.setScalar(1.006); centerpiece.add(wire);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.38, 1), new THREE.MeshStandardMaterial({ color: 0x121729, metalness: .82, roughness: .2, emissive: 0x4432d5, emissiveIntensity: .85, wireframe: true }));
+    centerpiece.add(core);
+    parallaxGroup = new THREE.Group();
+    parallaxGroup.add(centerpiece);
+    scene.add(parallaxGroup);
+
+    const layers = compactViewport ? [
+      { count: 200, size: .036, opacity: .36, depth: 18 },
+      { count: 100, size: .018, opacity: .22, depth: 26 }
+    ] : [
+      { count: 620, size: .035, opacity: .43, depth: 20 },
+      { count: 380, size: .018, opacity: .24, depth: 30 }
+    ];
+    layers.forEach(layer => {
+      const positions = new Float32Array(layer.count * 3);
+      for (let i = 0; i < layer.count; i++) {
+        positions[i * 3] = (Math.random() - .5) * 19;
+        positions[i * 3 + 1] = (Math.random() - .5) * 12;
+        positions[i * 3 + 2] = -Math.random() * layer.depth + 2;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ color: layer.size > .02 ? 0x8c8dff : 0xc6f6ff, size: layer.size, transparent: true, opacity: layer.opacity, depthWrite: false, sizeAttenuation: true }));
+      particleLayers.push(points); scene.add(points);
+    });
+
+    const resize = () => {
+      if (!renderer || !camera) return;
+      const width = window.innerWidth, height = window.innerHeight;
+      camera.aspect = width / height; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+    };
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', event => {
+      pointerX = (event.clientX / window.innerWidth - .5) * 2;
+      pointerY = (event.clientY / window.innerHeight - .5) * 2;
+    }, { passive: true });
+
+    const render = () => {
+      if (!renderer) return;
+      if (!reducedMotion) {
+        parallaxGroup.rotation.x += (pointerY * .1 - parallaxGroup.rotation.x) * .025;
+        parallaxGroup.rotation.y += (pointerX * .14 - parallaxGroup.rotation.y) * .025;
+        rimLight.position.x += (-4 + pointerX * 1.4 - rimLight.position.x) * .025;
+        rimLight.position.y += (1 - pointerY * 1.2 - rimLight.position.y) * .025;
+        accentLight.position.x += (4 - pointerX * 1.2 - accentLight.position.x) * .025;
+        accentLight.position.y += (-3 + pointerY * 1.1 - accentLight.position.y) * .025;
+        particleLayers.forEach((layer, index) => {
+          layer.rotation.y += (pointerX * .012 * (index + 1) - layer.rotation.y) * .012;
+          layer.rotation.x += (-pointerY * .008 - layer.rotation.x) * .012;
+        });
+      }
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    };
+
+    if (!reducedMotion) {
+      gsap.ticker.add(render);
+      const main = document.querySelector('main');
+      const sections = ['home', 'about', 'skills', 'projects', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
+      if (main && sections.length) {
+        const travel = gsap.timeline({ scrollTrigger: { trigger: main, start: 'top top', end: 'bottom bottom', scrub: 1.1, invalidateOnRefresh: true } });
+        const pageTop = main.getBoundingClientRect().top + window.scrollY;
+        const scrollSpan = Math.max(1, main.scrollHeight - window.innerHeight);
+        const sectionProgress = sections.map(section => {
+          const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+          return Math.min(1, Math.max(0, (sectionTop + Math.min(window.innerHeight * .4, section.offsetHeight * .28) - pageTop) / scrollSpan));
+        });
+        const states = [
+          { x: 0, y: 0, z: 6.4, rx: -.12, ry: .12, scale: 1 },
+          { x: 2.4, y: .2, z: 7.2, rx: .25, ry: 1.15, scale: .82 },
+          { x: -2, y: -.25, z: 6.2, rx: .7, ry: 2.1, scale: .74 },
+          { x: 1.8, y: .15, z: 6.7, rx: 1.1, ry: 3.25, scale: .9 },
+          { x: 0, y: -.1, z: 7, rx: 1.45, ry: 4.4, scale: .72 }
+        ];
+        states.forEach((state, index) => {
+          const start = sectionProgress[Math.max(0, index - 1)];
+          const end = index === 0 ? start : Math.max(start + .001, sectionProgress[index]);
+          const duration = index === 0 ? 0 : end - start;
+          if (index === 0) {
+            gsap.set(camera.position, { x: state.x, y: state.y, z: state.z });
+            gsap.set(centerpiece.rotation, { x: state.rx, y: state.ry });
+            gsap.set(centerpiece.scale, { x: state.scale, y: state.scale, z: state.scale });
+            return;
+          }
+          travel.to(camera.position, { x: state.x, y: state.y, z: state.z, duration, ease: 'none' }, start);
+          travel.to(centerpiece.rotation, { x: state.rx, y: state.ry, duration, ease: 'none' }, start);
+          travel.to(centerpiece.scale, { x: state.scale, y: state.scale, z: state.scale, duration, ease: 'none' }, start);
+        });
+      }
+      document.querySelectorAll('section').forEach(section => {
+        const targets = section.querySelectorAll('.section-head > *, .skill-chip, .project-card, .delta-feature');
+        if (!targets.length) return;
+        gsap.fromTo(targets, { autoAlpha: 0, y: 22 }, {
+          autoAlpha: 1, y: 0, duration: .72, stagger: .055, ease: 'power2.out',
+          scrollTrigger: { trigger: section, start: 'top 78%', once: true }
+        });
+      });
+      const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false, duration: 1.05 });
+      portfolioLenis = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(time => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      render();
+    }
+    requestAnimationFrame(() => canvas.classList.add('is-ready'));
+  } catch (error) {
+    console.warn('3D background unavailable; continuing with the CSS background.', error);
+    canvas.hidden = true;
+  }
+}
+
+/* Load optional visual libraries asynchronously so the portfolio content and controls work immediately. */
+Promise.all([
+  import('three'),
+  import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm'),
+  import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger/+esm'),
+  import('https://cdn.jsdelivr.net/npm/lenis@1.1.20/+esm')
+]).then(([threeModule, gsapModule, scrollModule, lenisModule]) => {
+  THREE = threeModule;
+  gsap = gsapModule.gsap || (gsapModule.default && gsapModule.default.gsap) || gsapModule.default;
+  ScrollTrigger = scrollModule.ScrollTrigger || (scrollModule.default && scrollModule.default.ScrollTrigger) || scrollModule.default;
+  Lenis = lenisModule.default || lenisModule.Lenis;
+  if (!THREE || !gsap || !ScrollTrigger || !Lenis) throw new Error('A required animation module did not load.');
+  gsap.registerPlugin(ScrollTrigger);
+  bootThreeExperience();
+}).catch(error => {
+  console.warn('Optional 3D libraries could not be loaded; keeping the portfolio in its lightweight mode.', error);
+  if (canvas) canvas.hidden = true;
+});
+
+/* Cursor-follow perspective tilt for the portfolio portrait and project cards. */
+if (finePointer && !reducedMotion) {
+  document.querySelectorAll('.project-card, .about-photo-wrap').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      card.style.setProperty('--tilt-x', `${-y * 7}deg`);
+      card.style.setProperty('--tilt-y', `${x * 8}deg`);
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
+  });
+}

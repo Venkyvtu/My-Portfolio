@@ -1,76 +1,75 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>food order</title>
-        <style>
-            body{
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                height: 100vh;
-                width: 100%;
-                background-color: bisque;
-              
-             }
-             .login{
-                background-color: aqua;
-                width:100%;
-                background: transparent;
-                border-radius:20px;
-                border: 2px solid black;
-                padding: 20px;
-                text-align: center;
-                animation:animateBg 5s linear infinite;
-             }
-             .login #username{
-                padding: 10px;
-                border-radius: 20px;
-                width:92%;
-                border-top: none;
-                border-left: none;
-                border-right: none;
-             }
-             #username:hover{
-                background-color:antiquewhite;
-             }
-             .login #next{
-                padding: 10px;
-                width:100%;
-                border-radius: 20px;
-             }
-             i{
-                font-size: 100px;
-             }
-             a{
-                text-decoration: none;
-                float: right;
-             }
-             label{
-                font-size: large;
-             }
-             .login:hover{
-                background-color:lightcyan;
-             }
-        </style>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    </head>
-    <body>
-        <form name="myform" action="" onclick="">
-            <div class="login">
-                <i class='bx bxs-user-circle bx-fade-down' ></i>
-                <br><br>
-                <input type="text" id="username" name="username" placeholder="enter your email id" required>
-                <br><br>
-                <input type="password" id="username" name="username" placeholder="password" required>
-                <br><br>
-                <a href="#">forgot password</a>
-                <br><br>
-                <input type="submit" id="next" value="Login">
-                <br><br>
-                <label>To create new account ?</label><a href="signup.html">click here </a>
-            </div>
-        </form>
-    </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0b0f">
+  <title>Login | Banka Venkateswarlu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --ink:#eef0f5; --muted:#a6adc0; --violet:#7667ff; --line:rgba(255,255,255,.14); }
+    *,*::before,*::after { box-sizing:border-box; }
+    html { min-height:100%; }
+    body {
+      min-height:100vh; margin:0; padding:24px; display:grid; place-items:center; overflow-x:hidden;
+      color:var(--ink); font:400 1rem/1.5 Inter,system-ui,sans-serif;
+      background:radial-gradient(ellipse at 15% 15%,rgba(101,85,255,.22),transparent 38%),
+                 radial-gradient(ellipse at 90% 80%,rgba(52,200,220,.13),transparent 34%),#090b12;
+    }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.2;
+      background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:40px 40px;
+      mask-image:radial-gradient(ellipse at center,#000,transparent 78%); }
+    .login {
+      position:relative; isolation:isolate; width:min(100%,420px); padding:clamp(28px,7vw,44px);
+      text-align:center; border:1px solid var(--line); border-radius:26px;
+      background:linear-gradient(145deg,rgba(31,35,52,.76),rgba(14,17,27,.72));
+      backdrop-filter:blur(14px) saturate(135%); -webkit-backdrop-filter:blur(14px) saturate(135%);
+      box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.12);
+    }
+    .login::before { content:""; position:absolute; inset:0 18% auto; height:1px; background:linear-gradient(90deg,transparent,rgba(164,156,255,.85),transparent); }
+    .login-icon { font-size:72px; line-height:1; color:#b4abff; filter:drop-shadow(0 0 24px rgba(118,103,255,.42)); }
+    h1 { margin:8px 0 6px; font:600 1.8rem/1.2 "Space Grotesk",sans-serif; letter-spacing:-.04em; }
+    .subline { margin:0 0 28px; color:var(--muted); font-size:.92rem; }
+    .field { display:block; margin:0 0 15px; text-align:left; }
+    .field span { display:block; margin:0 0 7px 3px; color:#d8dbea; font-size:.82rem; font-weight:600; }
+    .field input { width:100%; min-height:50px; padding:0 15px; border:1px solid var(--line); border-radius:13px;
+      outline:none; background:rgba(5,7,13,.45); color:var(--ink); font:inherit; transition:border-color .2s,box-shadow .2s,background .2s; }
+    .field input::placeholder { color:#7e869a; }
+    .field input:focus { border-color:#8a7fff; background:rgba(5,7,13,.72); box-shadow:0 0 0 4px rgba(118,103,255,.15); }
+    .forgot { display:block; margin:3px 2px 21px; text-align:right; color:#c2bbff; font-size:.84rem; text-decoration:none; }
+    a:hover { color:white; }
+    .submit { width:100%; min-height:50px; border:0; border-radius:13px; cursor:pointer; color:#fff;
+      background:linear-gradient(110deg,#6959f5,#8d75ff); font:600 1rem Inter,sans-serif;
+      box-shadow:0 12px 28px rgba(89,71,227,.28); transition:transform .2s,filter .2s,box-shadow .2s; }
+    .submit:hover { transform:translateY(-2px); filter:brightness(1.08); box-shadow:0 15px 34px rgba(89,71,227,.38); }
+    .create { margin:24px 0 0; color:var(--muted); font-size:.9rem; }
+    .create a { margin-left:5px; color:#c2bbff; font-weight:600; text-decoration:none; }
+    .portfolio-link { display:inline-block; margin-top:24px; color:#9199ae; font-size:.84rem; text-decoration:none; }
+    .portfolio-link:hover { color:#fff; }
+    :focus-visible { outline:2px solid #a49aff; outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <form class="login" name="myform" action="" method="get">
+      <i class="bx bxs-user-circle login-icon" aria-hidden="true"></i>
+      <h1>Welcome back</h1>
+      <p class="subline">Sign in to continue</p>
+      <label class="field" for="username"><span>Email address</span>
+        <input type="email" id="username" name="username" placeholder="enter your email id" autocomplete="username" required>
+      </label>
+      <label class="field" for="password"><span>Password</span>
+        <input type="password" id="password" name="password" placeholder="password" autocomplete="current-password" required>
+      </label>
+      <a class="forgot" href="#">forgot password</a>
+      <input class="submit" type="submit" value="Login">
+      <p class="create">To create new account ? <a href="signup.html">click here</a></p>
+      <a class="portfolio-link" href="index.html">← Back to portfolio</a>
+    </form>
+  </main>
+</body>
 </html>
