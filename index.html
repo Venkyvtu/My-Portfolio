@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Banka Venkateswarlu — Software Developer &amp; AI/ML Engineer</title>
-<meta name="description" content="Portfolio of Banka Venkateswarlu — Software Developer and AI/ML Engineer building Generative AI, Agentic AI, and cloud-native applications with Python, Java and LangGraph.">
+<title>Banka Venkateswarlu — Full Stack Developer &amp; AI/ML Enthusiast</title>
+<meta name="description" content="Portfolio of Banka Venkateswarlu — Full Stack Developer and AI/ML enthusiast building thoughtful software, computer-vision projects, and agentic AI prototypes.">
 <meta name="author" content="Banka Venkateswarlu">
-<meta name="theme-color" content="#0a0b0f">
+<meta name="theme-color" content="#070b18">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Banka Venkateswarlu — Software Developer & AI/ML Engineer">
-<meta property="og:description" content="Software Developer and AI/ML Engineer building Generative AI, Agentic AI and cloud-native applications.">
+<meta property="og:title" content="Banka Venkateswarlu — Full Stack Developer & AI/ML Enthusiast">
+<meta property="og:description" content="Building intelligent digital experiences through code.">
 <meta property="og:image" content="photo1.jpg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Banka Venkateswarlu — Software Developer & AI/ML Engineer">
@@ -24,7 +24,15 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<canvas id="webgl-canvas" aria-hidden="true"></canvas>
+<div class="cinematic-intro" id="cinematicIntro" aria-label="Portfolio introduction">
+  <div class="intro-grain" aria-hidden="true"></div>
+  <div class="intro-orbit intro-orbit-one" aria-hidden="true"></div>
+  <div class="intro-orbit intro-orbit-two" aria-hidden="true"></div>
+  <div class="intro-monogram">VB</div>
+  <div class="intro-identity"><strong>BANKA VENKATESWARLU</strong><span>Full Stack Developer <i>·</i> AI &amp; ML Enthusiast</span></div>
+  <div class="intro-caption"><span> BANKA VENKATESWARLU </span><i></i><span> PORTFOLIO / 2026</span></div>
+  <button class="intro-skip" id="introSkip" type="button" aria-label="Skip cinematic introduction">Skip intro <span aria-hidden="true">↗</span></button>
+</div>
 
 <a href="#main" class="skip-link">Skip to main content</a>
 
@@ -42,6 +50,7 @@
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
+      <a href="#certifications">Certifications</a>
       <a href="#contact">Contact</a>
     </nav>
 
@@ -69,8 +78,8 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span>Open to software development &amp; AI/ML opportunities</span>
         </div>
-        <h1>Hi, I'm Banka Venkateswarlu —<br><span class="accent-text">building software &amp; agentic AI systems</span></h1>
-        <p class="role-line"><span id="roleText"></span><span class="cursor" aria-hidden="true"></span></p>
+        <h1><span class="hero-hello">HELLO, I'M</span><span class="hero-name">BANKA<br>VENKATESWARLU</span><span class="accent-text">Building intelligent digital experiences through code.</span></h1>
+        <p class="role-line"><span id="roleText">Full Stack Developer · AI &amp; ML Enthusiast</span><span class="cursor" aria-hidden="true"></span></p>
         <p class="hero-intro">I'm a software developer and AI/ML engineer with a foundation in Python and Java, now focused on Generative AI and Agentic AI — building multi-agent workflows with LangGraph, working with LLMs on AWS and Azure OpenAI, and applying machine learning to real problems.</p>
         <div class="hero-ctas">
           <a href="#projects" class="btn btn-primary"><i class='bx bx-grid-alt' aria-hidden="true"></i> View projects</a>
@@ -84,40 +93,12 @@
         </div>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="graph-card">
-          <svg viewBox="0 0 400 400" id="heroGraph">
-            <g stroke="url(#gradLine)" stroke-width="1.5" fill="none" opacity=".8">
-              <path d="M200 70 L90 160" />
-              <path d="M200 70 L310 160" />
-              <path d="M90 160 L200 250" />
-              <path d="M310 160 L200 250" />
-              <path d="M200 250 L130 330" />
-              <path d="M200 250 L270 330" />
-              <path d="M90 160 L310 160" />
-            </g>
-            <defs>
-              <linearGradient id="gradLine" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#6a5cff"/>
-                <stop offset="1" stop-color="#ff8a5b"/>
-              </linearGradient>
-            </defs>
-            <g id="pulseGroup">
-              <circle cx="200" cy="70" r="6" fill="#ff8a5b"/>
-              <circle cx="90" cy="160" r="16" fill="#141722" stroke="#6a5cff" stroke-width="2"/>
-              <circle cx="310" cy="160" r="16" fill="#141722" stroke="#6a5cff" stroke-width="2"/>
-              <circle cx="200" cy="250" r="18" fill="#141722" stroke="#ff8a5b" stroke-width="2"/>
-              <circle cx="130" cy="330" r="12" fill="#141722" stroke="#3fd0e8" stroke-width="2"/>
-              <circle cx="270" cy="330" r="12" fill="#141722" stroke="#3fd0e8" stroke-width="2"/>
-            </g>
-          </svg>
-          <span class="graph-node-label" style="top:17.5%;left:50%;">Query</span>
-          <span class="graph-node-label" style="top:40%;left:22.5%;">Agent A</span>
-          <span class="graph-node-label" style="top:40%;left:77.5%;">Agent B</span>
-          <span class="graph-node-label" style="top:62.5%;left:50%;">Orchestrator</span>
-          <span class="graph-node-label" style="top:82.5%;left:32.5%;">Tools</span>
-          <span class="graph-node-label" style="top:82.5%;left:67.5%;">Response</span>
-        </div>
+      <div class="hero-visual" aria-label="A luminous, animated 3D abstract ribbon">
+        <div class="hero-visual-glow" aria-hidden="true"></div>
+        <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+        <div class="visual-orbit visual-orbit-a" aria-hidden="true"></div>
+        <div class="visual-orbit visual-orbit-b" aria-hidden="true"></div>
+        <div class="visual-note"><span class="visual-note-dot"></span> <span>Curiosity in motion</span><small>01 / 03</small></div>
       </div>
     </div>
   </section>
@@ -235,11 +216,12 @@
       <div>
         <p class="skill-cat-title">Web development</p>
         <div class="skill-grid">
-          <div class="skill-chip"><i class='bx bxl-html5' aria-hidden="true"></i><span>HTML</span></div>
-          <div class="skill-chip"><i class='bx bxl-css3' aria-hidden="true"></i><span>CSS</span></div>
+          <div class="skill-chip"><i class='bx bxl-html5' aria-hidden="true"></i><span>HTML5</span></div>
+          <div class="skill-chip"><i class='bx bxl-css3' aria-hidden="true"></i><span>CSS3</span></div>
           <div class="skill-chip"><i class='bx bxl-react' aria-hidden="true"></i><span>React</span></div>
           <div class="skill-chip"><i class='bx bxl-nodejs' aria-hidden="true"></i><span>Node.js</span></div>
           <div class="skill-chip"><i class='bx bx-server' aria-hidden="true"></i><span>Express</span></div>
+          <div class="skill-chip"><i class='bx bx-code-alt' aria-hidden="true"></i><span>PHP</span></div>
           <div class="skill-chip"><i class='bx bxl-java' aria-hidden="true"></i><span>JSP</span></div>
           <div class="skill-chip"><i class='bx bx-code-block' aria-hidden="true"></i><span>Servlets</span></div>
         </div>
@@ -248,6 +230,7 @@
       <div>
         <p class="skill-cat-title">Databases</p>
         <div class="skill-grid">
+          <div class="skill-chip"><i class='bx bx-data' aria-hidden="true"></i><span>SQL</span></div>
           <div class="skill-chip"><i class='bx bx-data' aria-hidden="true"></i><span>MySQL</span></div>
           <div class="skill-chip"><i class='bx bxl-mongodb' aria-hidden="true"></i><span>MongoDB</span></div>
           <div class="skill-chip"><i class='bx bx-data' aria-hidden="true"></i><span>SQLite</span></div>
@@ -556,11 +539,34 @@
     </div>
   </section>
 
+  <!-- ===================== Certifications ===================== -->
+  <section id="certifications" aria-labelledby="certifications-h">
+    <div class="section-head">
+      <span class="section-kicker">Continuous learning</span>
+      <h2 id="certifications-h">Certifications</h2>
+      <p>Selected coursework and certification milestones.</p>
+    </div>
+    <div class="cert-grid">
+      <article class="cert-card reveal">
+        <span class="cert-index">01</span><span class="cert-emblem" aria-hidden="true"><i class="bx bx-devices"></i></span>
+        <p class="cert-issuer">NPTEL</p><h3>Design and Implementation on Human Computer Interface</h3><span class="cert-foot">Human-computer interaction</span>
+      </article>
+      <article class="cert-card reveal">
+        <span class="cert-index">02</span><span class="cert-emblem" aria-hidden="true"><i class="bx bx-leaf"></i></span>
+        <p class="cert-issuer">NPTEL</p><h3>Nanotechnology in Agriculture</h3><span class="cert-foot">Emerging technology</span>
+      </article>
+      <article class="cert-card reveal">
+        <span class="cert-index">03</span><span class="cert-emblem" aria-hidden="true"><i class="bx bx-shield-quarter"></i></span>
+        <p class="cert-issuer">Cisco</p><h3>Cyber Security</h3><span class="cert-foot">Security fundamentals</span>
+      </article>
+    </div>
+  </section>
+
   <!-- ===================== Contact ===================== -->
   <section id="contact" aria-labelledby="contact-h">
     <div class="section-head">
       <span class="section-kicker">Get in touch</span>
-      <h2 id="contact-h">Let's talk</h2>
+      <h2 id="contact-h">Have an idea? Let’s build something extraordinary together.</h2>
       <p>Open to software development and AI/ML roles, collaborations, or just a technical conversation.</p>
     </div>
 
@@ -586,25 +592,11 @@
         </div>
       </div>
 
-      <form class="contact-form" id="contactForm" novalidate>
-        <div class="form-row">
-          <label for="cf-name">Name</label>
-          <input type="text" id="cf-name" name="name" required autocomplete="name">
-        </div>
-        <div class="form-row">
-          <label for="cf-email">Email</label>
-          <input type="email" id="cf-email" name="email" required autocomplete="email">
-        </div>
-        <div class="form-row">
-          <label for="cf-message">Message</label>
-          <textarea id="cf-message" name="message" rows="5" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
-          <i class='bx bx-send' aria-hidden="true"></i> Send message
-        </button>
-        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-        <p class="form-note">This form is frontend-only for now — connect it to an email service (e.g. Formspree, EmailJS) or your own backend to make it send.</p>
-      </form>
+      <div class="contact-outro">
+        <span class="contact-outro-kicker"><i class="bx bx-mail-send" aria-hidden="true"></i> A good conversation starts somewhere</span>
+        <p>Reach out directly. I’d love to hear what you’re working on.</p>
+        <a class="btn btn-primary" href="mailto:bankavenkateswarlu4@gmail.com"><i class="bx bx-envelope" aria-hidden="true"></i> Start a conversation</a>
+      </div>
     </div>
   </section>
 

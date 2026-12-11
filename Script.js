@@ -1,4 +1,5 @@
 let THREE, gsap, ScrollTrigger, Lenis;
+document.documentElement.classList.add('js-enabled');
 
 
 (function(){
@@ -45,7 +46,11 @@ let THREE, gsap, ScrollTrigger, Lenis;
     sections.forEach(function(sec){ if(sec.offsetTop <= scrollPos) current = sec; });
     navLinks.forEach(function(a){ a.classList.toggle('is-active', a.getAttribute('href') === '#' + current.id); });
   }
-  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  window.addEventListener('scroll', function(){
+    updateActiveNav();
+    document.querySelector('header').classList.toggle('is-scrolled', window.pageYOffset > 32);
+  }, {passive:true});
+  document.querySelector('header').classList.toggle('is-scrolled', window.pageYOffset > 32);
   updateActiveNav();
 
   /* ---------- Scroll reveal ---------- */
@@ -70,28 +75,9 @@ let THREE, gsap, ScrollTrigger, Lenis;
     window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
   });
 
-  /* ---------- Typing effect for role line ---------- */
+  /* ---------- Role line ---------- */
   var roleText = document.getElementById('roleText');
-  var roles = ['Software Developer', 'AI/ML Engineer', 'Generative AI Developer', 'Agentic AI Developer'];
-  if(reduceMotion){
-    roleText.textContent = roles.join(' · ');
-  } else {
-    var ri = 0, ci = 0, deleting = false;
-    function tick(){
-      var word = roles[ri];
-      if(!deleting){
-        ci++;
-        roleText.textContent = word.slice(0, ci);
-        if(ci === word.length){ deleting = true; setTimeout(tick, 1400); return; }
-      } else {
-        ci--;
-        roleText.textContent = word.slice(0, ci);
-        if(ci === 0){ deleting = false; ri = (ri + 1) % roles.length; }
-      }
-      setTimeout(tick, deleting ? 45 : 85);
-    }
-    tick();
-  }
+  roleText.textContent = 'Full Stack Developer | AI & ML Enthusiast';
 
   /* ---------- Animated stat counters ---------- */
   var statEls = document.querySelectorAll('.stat-num');
@@ -294,120 +280,124 @@ let THREE, gsap, ScrollTrigger, Lenis;
     }
   });
 
-  /* ---------- Contact form (frontend-only) ---------- */
-  var form = document.getElementById('contactForm');
-  var status = document.getElementById('formStatus');
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    if(!form.checkValidity()){
-      status.textContent = 'Please fill in every field with a valid email address.';
-      status.className = 'form-status is-visible';
-      return;
-    }
-    status.textContent = 'Message ready to send — connect a backend or email service to deliver it automatically. For now, feel free to email directly.';
-    status.className = 'form-status is-visible ok';
-    form.reset();
-  });
-
   /* ---------- Footer year ---------- */
   document.getElementById('footerYear').textContent = new Date().getFullYear();
 
-  /* ---------- Hero graph pulse (respects reduced motion) ---------- */
-  if(!reduceMotion){
-    var pulseGroup = document.getElementById('pulseGroup');
-    if(pulseGroup){
-      var circles = pulseGroup.querySelectorAll('circle');
-      circles.forEach(function(c, i){
-        c.style.animation = 'pulseNode 2.6s ease-in-out ' + (i * .25) + 's infinite';
-      });
-      var styleTag = document.createElement('style');
-      styleTag.textContent = '@keyframes pulseNode{0%,100%{opacity:.75;}50%{opacity:1;}}';
-      document.head.appendChild(styleTag);
-    }
-  }
 })();
+
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = motionQuery.matches;
+
+/* ---------- Cinematic intro (once per browser tab; skip and reduced-motion aware) ---------- */
+const intro = document.getElementById('cinematicIntro');
+const introSkip = document.getElementById('introSkip');
+const introStorageKey = 'vb-portfolio-intro-seen-v1';
+let introTimer;
+function finishIntro() {
+  if (!intro || intro.classList.contains('is-exiting')) return;
+  clearTimeout(introTimer);
+  intro.classList.add('is-exiting');
+  try { sessionStorage.setItem(introStorageKey, '1'); } catch (_) {}
+  window.setTimeout(() => intro.classList.add('is-hidden'), 1050);
+}
+let introAlreadySeen = false;
+try { introAlreadySeen = sessionStorage.getItem(introStorageKey) === '1'; } catch (_) {}
+if (intro && (introAlreadySeen || reducedMotion)) {
+  intro.classList.add('is-hidden');
+} else if (intro) {
+  introTimer = window.setTimeout(finishIntro, 3300);
+  introSkip.addEventListener('click', finishIntro);
+}
 
 /* ---------- Three.js centerpiece, particles, and scroll choreography ---------- */
 let portfolioLenis = null;
-const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-const reducedMotion = motionQuery.matches;
 const compactViewport = window.matchMedia('(max-width: 767px)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 const canvas = document.getElementById('webgl-canvas');
 let renderer, scene, camera, centerpiece, parallaxGroup, knotShell, particleLayers = [], pointerX = 0, pointerY = 0;
+let frameId = 0, isCanvasVisible = true, animationClock = 0;
 
 function bootThreeExperience() {
   if (!canvas || !window.WebGLRenderingContext) return;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !compactViewport, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !compactViewport, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compactViewport ? 1.35 : 1.7));
+    const bounds = canvas.getBoundingClientRect();
+    renderer.setSize(Math.max(1, bounds.width), Math.max(1, bounds.height), false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.08;
 
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, .1, 100);
-    camera.position.set(0, 0, 6.4);
-    scene.add(new THREE.AmbientLight(0x8da1ff, 1.45));
-    const keyLight = new THREE.DirectionalLight(0xffe4ce, 3.1);
+    camera = new THREE.PerspectiveCamera(38, Math.max(1, bounds.width) / Math.max(1, bounds.height), .1, 100);
+    camera.position.set(0, 0, 6.25);
+    scene.add(new THREE.AmbientLight(0x90aaff, 1.1));
+    const keyLight = new THREE.DirectionalLight(0xdbe6ff, 3.2);
     keyLight.position.set(3, 4, 6); scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x7c6cff, 14, 18, 2);
+    const rimLight = new THREE.PointLight(0x4e70ff, 18, 18, 2);
     rimLight.position.set(-4, 1, -2); scene.add(rimLight);
-    const accentLight = new THREE.PointLight(0x35d8e8, 8, 16, 2);
+    const accentLight = new THREE.PointLight(0x35d5f2, 10, 16, 2);
     accentLight.position.set(4, -3, 2); scene.add(accentLight);
 
     centerpiece = new THREE.Group();
-    const knotGeometry = new THREE.TorusKnotGeometry(1.05, .31, 180, 18, 2, 3);
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x7773ff, metalness: .52, roughness: .19, transmission: .18, thickness: .7, clearcoat: 1, clearcoatRoughness: .12, emissive: 0x160f42, emissiveIntensity: .5 });
+    const knotGeometry = new THREE.TorusKnotGeometry(1.03, .25, compactViewport ? 112 : 168, compactViewport ? 12 : 16, 2, 3);
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x6179ff, metalness: .62, roughness: .2, transmission: .12, thickness: .6, clearcoat: 1, clearcoatRoughness: .13, emissive: 0x161c62, emissiveIntensity: .45 });
     knotShell = new THREE.Mesh(knotGeometry, glass);
     centerpiece.add(knotShell);
-    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(knotGeometry, 24), new THREE.LineBasicMaterial({ color: 0x9eebff, transparent: true, opacity: .42 }));
-    wire.scale.setScalar(1.006); centerpiece.add(wire);
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.38, 1), new THREE.MeshStandardMaterial({ color: 0x121729, metalness: .82, roughness: .2, emissive: 0x4432d5, emissiveIntensity: .85, wireframe: true }));
+    const filamentGeometry = new THREE.TorusKnotGeometry(1.03, .012, compactViewport ? 92 : 140, 4, 2, 3);
+    const filament = new THREE.Mesh(filamentGeometry, new THREE.MeshBasicMaterial({ color: 0x9deeff, transparent: true, opacity: .62 }));
+    filament.scale.setScalar(1.018); centerpiece.add(filament);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 1), new THREE.MeshStandardMaterial({ color: 0x111a34, metalness: .82, roughness: .18, emissive: 0x3449bb, emissiveIntensity: .72, wireframe: true }));
     centerpiece.add(core);
     parallaxGroup = new THREE.Group();
+    parallaxGroup.position.set(.08, -.02, 0);
     parallaxGroup.add(centerpiece);
     scene.add(parallaxGroup);
 
     const layers = compactViewport ? [
-      { count: 200, size: .036, opacity: .36, depth: 18 },
-      { count: 100, size: .018, opacity: .22, depth: 26 }
+      { count: 90, size: .025, opacity: .3, depth: 13 },
+      { count: 55, size: .013, opacity: .18, depth: 18 }
     ] : [
-      { count: 620, size: .035, opacity: .43, depth: 20 },
-      { count: 380, size: .018, opacity: .24, depth: 30 }
+      { count: 210, size: .026, opacity: .32, depth: 15 },
+      { count: 145, size: .014, opacity: .2, depth: 21 }
     ];
     layers.forEach(layer => {
       const positions = new Float32Array(layer.count * 3);
       for (let i = 0; i < layer.count; i++) {
-        positions[i * 3] = (Math.random() - .5) * 19;
-        positions[i * 3 + 1] = (Math.random() - .5) * 12;
-        positions[i * 3 + 2] = -Math.random() * layer.depth + 2;
+        positions[i * 3] = (Math.random() - .5) * 10;
+        positions[i * 3 + 1] = (Math.random() - .5) * 7;
+        positions[i * 3 + 2] = -Math.random() * layer.depth - 1;
       }
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ color: layer.size > .02 ? 0x8c8dff : 0xc6f6ff, size: layer.size, transparent: true, opacity: layer.opacity, depthWrite: false, sizeAttenuation: true }));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ color: layer.size > .02 ? 0x8c9dff : 0x98edff, size: layer.size, transparent: true, opacity: layer.opacity, depthWrite: false, sizeAttenuation: true }));
       particleLayers.push(points); scene.add(points);
     });
 
     const resize = () => {
       if (!renderer || !camera) return;
-      const width = window.innerWidth, height = window.innerHeight;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
       camera.aspect = width / height; camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compactViewport ? 1.35 : 1.7));
       renderer.setSize(width, height, false);
     };
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', event => {
+      if (!finePointer || reducedMotion) return;
       pointerX = (event.clientX / window.innerWidth - .5) * 2;
       pointerY = (event.clientY / window.innerHeight - .5) * 2;
     }, { passive: true });
 
-    const render = () => {
-      if (!renderer) return;
+    const render = time => {
+      if (!renderer || !isCanvasVisible || document.hidden) return;
+      animationClock = time * .001;
       if (!reducedMotion) {
-        parallaxGroup.rotation.x += (pointerY * .1 - parallaxGroup.rotation.x) * .025;
-        parallaxGroup.rotation.y += (pointerX * .14 - parallaxGroup.rotation.y) * .025;
+        centerpiece.rotation.y += .0035;
+        centerpiece.rotation.z = Math.sin(animationClock * .25) * .08;
+        parallaxGroup.rotation.x += (pointerY * .12 - parallaxGroup.rotation.x) * .025;
+        parallaxGroup.rotation.y += (pointerX * .16 - parallaxGroup.rotation.y) * .025;
+        parallaxGroup.position.y = -.02 + Math.sin(animationClock * .8) * .08;
         rimLight.position.x += (-4 + pointerX * 1.4 - rimLight.position.x) * .025;
         rimLight.position.y += (1 - pointerY * 1.2 - rimLight.position.y) * .025;
         accentLight.position.x += (4 - pointerX * 1.2 - accentLight.position.x) * .025;
@@ -417,85 +407,74 @@ function bootThreeExperience() {
           layer.rotation.x += (-pointerY * .008 - layer.rotation.x) * .012;
         });
       }
-      camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
+      if (!reducedMotion) frameId = requestAnimationFrame(render);
     };
 
-    if (!reducedMotion) {
-      gsap.ticker.add(render);
-      const main = document.querySelector('main');
-      const sections = ['home', 'about', 'skills', 'projects', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
-      if (main && sections.length) {
-        const travel = gsap.timeline({ scrollTrigger: { trigger: main, start: 'top top', end: 'bottom bottom', scrub: 1.1, invalidateOnRefresh: true } });
-        const pageTop = main.getBoundingClientRect().top + window.scrollY;
-        const scrollSpan = Math.max(1, main.scrollHeight - window.innerHeight);
-        const sectionProgress = sections.map(section => {
-          const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-          return Math.min(1, Math.max(0, (sectionTop + Math.min(window.innerHeight * .4, section.offsetHeight * .28) - pageTop) / scrollSpan));
-        });
-        const states = [
-          { x: 0, y: 0, z: 6.4, rx: -.12, ry: .12, scale: 1 },
-          { x: 2.4, y: .2, z: 7.2, rx: .25, ry: 1.15, scale: .82 },
-          { x: -2, y: -.25, z: 6.2, rx: .7, ry: 2.1, scale: .74 },
-          { x: 1.8, y: .15, z: 6.7, rx: 1.1, ry: 3.25, scale: .9 },
-          { x: 0, y: -.1, z: 7, rx: 1.45, ry: 4.4, scale: .72 }
-        ];
-        states.forEach((state, index) => {
-          const start = sectionProgress[Math.max(0, index - 1)];
-          const end = index === 0 ? start : Math.max(start + .001, sectionProgress[index]);
-          const duration = index === 0 ? 0 : end - start;
-          if (index === 0) {
-            gsap.set(camera.position, { x: state.x, y: state.y, z: state.z });
-            gsap.set(centerpiece.rotation, { x: state.rx, y: state.ry });
-            gsap.set(centerpiece.scale, { x: state.scale, y: state.scale, z: state.scale });
-            return;
-          }
-          travel.to(camera.position, { x: state.x, y: state.y, z: state.z, duration, ease: 'none' }, start);
-          travel.to(centerpiece.rotation, { x: state.rx, y: state.ry, duration, ease: 'none' }, start);
-          travel.to(centerpiece.scale, { x: state.scale, y: state.scale, z: state.scale, duration, ease: 'none' }, start);
+    if (!reducedMotion && gsap && ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.fromTo(camera.position, { z: 8.1 }, { z: 6.25, duration: 1.8, ease: 'power3.out' });
+      gsap.fromTo(centerpiece.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.65, ease: 'power3.out', delay: .1 });
+      gsap.fromTo(centerpiece.rotation, { x: -.38, y: -.65 }, { x: -.1, y: .15, duration: 1.8, ease: 'power3.out' });
+      document.querySelectorAll('.hero .eyebrow-row,.hero h1,.hero .role-line,.hero .hero-intro,.hero .hero-ctas,.hero .hero-socials').forEach((element, index) => {
+        gsap.fromTo(element, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .72, delay: .28 + index * .11, ease: 'power2.out', clearProps: 'transform' });
+      });
+      const sectionsToReveal = document.querySelectorAll('section:not(.hero)');
+      sectionsToReveal.forEach(section => {
+        const heading = section.querySelector('.section-head');
+        if (heading) gsap.fromTo(heading, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', scrollTrigger: { trigger: section, start: 'top 78%', once: true } });
+      });
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.hero-ctas .btn').forEach(button => {
+          button.addEventListener('pointermove', event => {
+            const rect = button.getBoundingClientRect();
+            button.style.setProperty('--magnet-x', `${(event.clientX - rect.left - rect.width / 2) * .07}px`);
+            button.style.setProperty('--magnet-y', `${(event.clientY - rect.top - rect.height / 2) * .1}px`);
+          }, { passive: true });
+          button.addEventListener('pointerleave', () => { button.style.setProperty('--magnet-x', '0px'); button.style.setProperty('--magnet-y', '0px'); });
         });
       }
-      document.querySelectorAll('section').forEach(section => {
-        const targets = section.querySelectorAll('.section-head > *, .skill-chip, .project-card, .delta-feature');
-        if (!targets.length) return;
-        gsap.fromTo(targets, { autoAlpha: 0, y: 22 }, {
-          autoAlpha: 1, y: 0, duration: .72, stagger: .055, ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 78%', once: true }
-        });
-      });
-      const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false, duration: 1.05 });
-      portfolioLenis = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(time => lenis.raf(time * 1000));
+    }
+    if (!reducedMotion && Lenis && ScrollTrigger && gsap) {
+      portfolioLenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false, duration: 1.05 });
+      portfolioLenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(time => portfolioLenis.raf(time * 1000));
       gsap.ticker.lagSmoothing(0);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(frameId); }
+      else if (isCanvasVisible) { frameId = requestAnimationFrame(render); }
+    });
+    if ('IntersectionObserver' in window) {
+      const canvasObserver = new IntersectionObserver(entries => {
+        isCanvasVisible = entries[0].isIntersecting;
+        if (isCanvasVisible && !document.hidden) frameId = requestAnimationFrame(render);
+        else cancelAnimationFrame(frameId);
+      }, { threshold: 0.02 });
+      canvasObserver.observe(canvas);
     } else {
-      render();
+      frameId = requestAnimationFrame(render);
     }
     requestAnimationFrame(() => canvas.classList.add('is-ready'));
   } catch (error) {
-    console.warn('3D background unavailable; continuing with the CSS background.', error);
-    canvas.hidden = true;
+    console.info('3D centerpiece unavailable; keeping the CSS illustration visible.', error);
+    if (renderer) renderer.dispose();
   }
 }
 
-/* Load optional visual libraries asynchronously so the portfolio content and controls work immediately. */
-Promise.all([
-  import('three'),
+/* Each visual dependency is optional. The static HTML/CSS works without any of them. */
+const threePromise = import('three').then(module => { THREE = module; }).catch(error => { console.info('Three.js unavailable; using the CSS hero illustration.', error); });
+const gsapPromise = Promise.all([
   import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm'),
-  import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger/+esm'),
-  import('https://cdn.jsdelivr.net/npm/lenis@1.1.20/+esm')
-]).then(([threeModule, gsapModule, scrollModule, lenisModule]) => {
-  THREE = threeModule;
+  import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger/+esm')
+]).then(([gsapModule, scrollModule]) => {
   gsap = gsapModule.gsap || (gsapModule.default && gsapModule.default.gsap) || gsapModule.default;
   ScrollTrigger = scrollModule.ScrollTrigger || (scrollModule.default && scrollModule.default.ScrollTrigger) || scrollModule.default;
-  Lenis = lenisModule.default || lenisModule.Lenis;
-  if (!THREE || !gsap || !ScrollTrigger || !Lenis) throw new Error('A required animation module did not load.');
-  gsap.registerPlugin(ScrollTrigger);
-  bootThreeExperience();
-}).catch(error => {
-  console.warn('Optional 3D libraries could not be loaded; keeping the portfolio in its lightweight mode.', error);
-  if (canvas) canvas.hidden = true;
-});
+}).catch(error => console.info('GSAP unavailable; native reveal and CSS animations remain active.', error));
+const lenisPromise = import('https://cdn.jsdelivr.net/npm/lenis@1.1.20/+esm')
+  .then(module => { Lenis = module.default || module.Lenis; })
+  .catch(error => console.info('Lenis unavailable; native scrolling remains active.', error));
+Promise.all([threePromise, gsapPromise, lenisPromise]).then(() => bootThreeExperience());
 
 /* Cursor-follow perspective tilt for the portfolio portrait and project cards. */
 if (finePointer && !reducedMotion) {
