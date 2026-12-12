@@ -1,26 +1,32 @@
 # Banka Venkateswarlu — Portfolio
 
-A responsive, static portfolio for Banka Venkateswarlu. It uses semantic HTML, CSS, and vanilla JavaScript, with optional Three.js, GSAP/ScrollTrigger, and Lenis enhancements loaded from CDNs. There is no framework, backend, package installation, or build step.
+A cinematic React portfolio for Banka Venkateswarlu, built with Vite, React, React Three Fiber, Drei, GSAP, Framer Motion, Lenis and Tailwind CSS. The interface remains readable and navigable without WebGL, and honors reduced-motion preferences.
 
-## Files
+## Local development
 
-- `index.html` — portfolio content, project details, and navigation.
-- `Style.css` — visual system, responsive layouts, and CSS-only fallbacks.
-- `Script.js` — navigation, project filters/details, reveals, and optional 3D/motion setup.
-- `photo1.jpg` — profile photograph used in the About section.
-- `resume.pdf` — downloadable resume.
-- `login.html` — existing standalone login page.
+Requires Node.js 20+ and npm.
 
-Keep `photo1.jpg` and `resume.pdf` in the repository root unless you update their relative paths in `index.html`.
+```sh
+npm install
+npm run dev
+```
 
-## Preview
+Create a production build with `npm run build` and inspect it locally with `npm run preview`.
 
-Open `index.html` directly in a modern browser. The site can also be previewed from any static file server; no special development server is required. Three.js, GSAP, ScrollTrigger, Lenis, Google Fonts, and icon fonts are optional CDN enhancements. If a visual library or WebGL is unavailable, the content, navigation, project details, and CSS hero illustration remain usable.
+## GitHub Pages deployment
 
-## GitHub Pages
+The repository is configured for the project site at `https://venkyvtu.github.io/My-Portfolio/` with Vite's base path set to `/My-Portfolio/`. Push to `main` or run **Deploy portfolio to GitHub Pages** manually from the Actions tab. The workflow installs dependencies, builds the Vite site, uploads `dist`, then deploys it with the Pages API.
 
-The repository includes workflows in `.github/workflows/`. The static workflow publishes the repository contents directly; the site does not require a Jekyll build, Node.js, or a generated output directory. All local assets use relative paths, so the portfolio works from either a root or project Pages URL.
+In repository **Settings → Pages**, set the publishing source to **GitHub Actions**. Ensure Actions are enabled and the workflow's Pages permissions remain enabled. No manual `dist` upload is needed.
 
-## Portfolio content
+## Content and assets
 
-The site retains the existing profile, education, TCS experience, skills, project descriptions and GitHub links, contact information, photo, and resume. It includes an optional once-per-tab cinematic intro, responsive navigation, project category filters and detail dialogs, and reduced-motion support. Contact actions use direct email, phone, LinkedIn, and GitHub links; there is no simulated message form.
+- `src/data/portfolio.js` — profile links, education, experience, skills, projects and certifications.
+- `src/components/` — navigation and intro components.
+- `src/scenes/HeroScene.jsx` — interactive React Three Fiber hero scene.
+- `src/styles/global.css` — responsive visual system, motion, and reduced-motion treatment.
+- `public/photo1.jpg` and `public/resume.pdf` — deployed photo and résumé (the original root copies are retained).
+- `public/login.html` — preserved standalone login page.
+- `login.html`, `Style.css`, and `Script.js` — original source files retained for reference; the React app is served from `index.html`.
+
+Project repository links are only shown where the existing portfolio documented them. Contact actions are direct email, phone, GitHub and LinkedIn links; no nonfunctional contact form is presented.
