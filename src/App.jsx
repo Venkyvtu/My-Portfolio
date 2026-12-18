@@ -1,44 +1,18 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Code2, ExternalLink, Github, GraduationCap, Linkedin, Mail, MapPin, Phone, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Code2, ExternalLink, Github, GraduationCap, Linkedin, Mail, MapPin, Phone, Sparkles, X } from 'lucide-react'
 import Intro from './components/Intro.jsx'
-import Navbar from './components/Navbar.jsx'
+import AuraNavbar from './components/AuraNavbar.jsx'
+import HeroEntry from './components/HeroEntry.jsx'
 import { certifications, education, experience, profile, projects, skillGroups } from './data/portfolio.js'
-
-const HeroScene = lazy(() => import('./scenes/HeroScene.jsx'))
-
-function WebGLFallback() {
-  return <div className="fallback-art" aria-label="Abstract luminous infinity illustration"><div className="fallback-knot" /><div className="fallback-orbit" /><span>VB · 01</span></div>
-}
-
-class SceneBoundary extends React.Component {
-  constructor(props) { super(props); this.state = { failed: false } }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? <WebGLFallback /> : this.props.children }
-}
+import './styles/hero-entry.css'
 
 function Reveal({ children, className = '', delay = 0 }) {
   const reduced = useReducedMotion()
   return <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 24 }} whileInView={reduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: reduced ? 0 : 0.72, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
 }
 
-function Hero() {
-  return <section className="hero section-wrap" id="home">
-    <div className="hero-gridlines" aria-hidden="true" />
-    <div className="hero-copy">
-      <div className="eyebrow"><span className="pulse-dot" /> Available for software & AI/ML opportunities</div>
-      <p className="hero-overline">CREATIVE DEVELOPMENT <span>·</span> ARTIFICIAL INTELLIGENCE</p>
-      <h1 className="hero-name"><span>BANKA</span><span>VENKATESWARLU</span></h1>
-      <p className="hero-tagline">Building intelligent digital experiences <em>through code.</em></p>
-      <p className="hero-summary">Software developer and AI/ML enthusiast exploring thoughtful engineering, machine learning, and agentic systems.</p>
-      <div className="hero-buttons"><a className="button button-primary" href="#projects">Explore my work <ArrowRight size={16} /></a><a className="button button-secondary" href={`${import.meta.env.BASE_URL}resume.pdf`} download>Download résumé <ArrowDown size={15} /></a></div>
-      <div className="hero-links"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a><a href={`mailto:${profile.email}`}><Mail size={16} /> Email</a></div>
-    </div>
-    <div className="hero-art-wrap"><div className="art-glow" /><Suspense fallback={<WebGLFallback />}><SceneBoundary><HeroScene /></SceneBoundary></Suspense><div className="art-label"><span>FIELD NOTES / 01</span><span>CURIOUS BY DESIGN</span></div><div className="art-index">VB<span> / 26</span></div></div>
-    <a href="#about" className="scroll-cue"><span>SCROLL TO EXPLORE</span><div /></a>
-    <div className="hero-coordinate">13°04′N&nbsp;&nbsp; 80°10′E</div>
-  </section>
-}
+/* Hero is now HeroEntry — rendered directly in App */
 
 function SectionHeading({ index, eyebrow, title, note }) {
   return <div className="section-heading"><span className="section-index">{index} / 06</span><div><p className="section-kicker">{eyebrow}</p><h2>{title}</h2>{note && <p className="section-note">{note}</p>}</div></div>
@@ -154,6 +128,6 @@ export default function App() {
     document.addEventListener('visibilitychange', onVisibility)
     return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisibility); cancelAnimationFrame(raf); lenis?.destroy(); ctx?.revert() }
   }, [])
-  return <><a className="skip-link" href="#main">Skip to content</a><Intro/><Navbar/><main id="main"><Hero/><About/><Background/><Skills/><AgenticFlow/><Projects/><Recognition/><Contact/></main><footer className="site-footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">VB</span><span>Banka<span className="brand-muted">/</span>V</span></a><p>Thoughtfully built, with curiosity at the center.</p><span>© {new Date().getFullYear()} Banka Venkateswarlu</span></footer></>
+  return <><a className="skip-link" href="#main">Skip to content</a><Intro/><AuraNavbar/><main id="main"><HeroEntry/><About/><Background/><Skills/><AgenticFlow/><Projects/><Recognition/><Contact/></main><footer className="site-footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">VB</span><span>Banka<span className="brand-muted">/</span>V</span></a><p>Thoughtfully built, with curiosity at the center.</p><span>© {new Date().getFullYear()} Banka Venkateswarlu</span></footer></>
 }
 
