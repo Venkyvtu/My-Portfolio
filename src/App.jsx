@@ -27,9 +27,10 @@ function Hero() {
     <div className="hero-gridlines" aria-hidden="true" />
     <div className="hero-copy">
       <div className="eyebrow"><span className="pulse-dot" /> Available for software & AI/ML opportunities</div>
-      <p className="hero-overline">CREATIVE DEVELOPER <span>·</span> AI & ML ENTHUSIAST</p>
-      <h1>Building intelligent<br /><span>digital experiences.</span></h1>
-      <p className="hero-summary">I’m <strong>Banka Venkateswarlu</strong> — a software developer exploring the intersection of thoughtful engineering, machine learning, and agentic AI.</p>
+      <p className="hero-overline">CREATIVE DEVELOPMENT <span>·</span> ARTIFICIAL INTELLIGENCE</p>
+      <h1 className="hero-name"><span>BANKA</span><span>VENKATESWARLU</span></h1>
+      <p className="hero-tagline">Building intelligent digital experiences <em>through code.</em></p>
+      <p className="hero-summary">Software developer and AI/ML enthusiast exploring thoughtful engineering, machine learning, and agentic systems.</p>
       <div className="hero-buttons"><a className="button button-primary" href="#projects">Explore my work <ArrowRight size={16} /></a><a className="button button-secondary" href={`${import.meta.env.BASE_URL}resume.pdf`} download>Download résumé <ArrowDown size={15} /></a></div>
       <div className="hero-links"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a><a href={`mailto:${profile.email}`}><Mail size={16} /> Email</a></div>
     </div>
@@ -61,6 +62,16 @@ function Skills() {
   return <section className="content-section section-wrap" id="skills"><SectionHeading index="03" eyebrow="Tools & technologies" title="A flexible toolkit." note="Technologies I have worked with across projects, coursework, and professional training." /><div className="skill-groups">{skillGroups.map((group, i) => <Reveal className="skill-group" key={group.title} delay={i * 0.05}><div className="skill-group-head"><Code2 size={16}/><h3>{group.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div><div className="skill-pills">{group.items.map(item => <span key={item}><i aria-hidden="true">{item === 'JavaScript' ? 'JS' : item.slice(0, 2).toUpperCase()}</i>{item}</span>)}</div></Reveal>)}</div></section>
 }
 
+function ProjectArtwork({ type }) {
+  if (type === 'pipeline') return <div className="artwork artwork-pipeline" aria-hidden="true"><div><i/><span>REMITTANCE</span></div><b/><div><i/><span>CASH APP.</span></div><b/><div><i/><span>DISPUTES</span></div><b/><div><i/><span>RESOLUTION</span></div></div>
+  if (type === 'waveform') return <div className="artwork artwork-waveform" aria-hidden="true">{[18, 32, 48, 25, 68, 88, 46, 28, 64, 100, 72, 38, 22, 52, 80, 44, 30, 61, 36, 18].map((height, i) => <i key={i} style={{ '--wave': `${height}%`, '--wave-delay': `${i * -0.09}s` }}/>)}</div>
+  if (type === 'ledger') return <div className="artwork artwork-ledger" aria-hidden="true"><span className="ledger-heading"/><div><i/><i/><i/></div><div><i/><i/><i/></div><div><i/><i/><i/></div><div><i/><i/><i/></div></div>
+  if (type === 'timeline') return <div className="artwork artwork-timeline" aria-hidden="true"><div className="timeline-track"><i/><i/><i/><i/></div><div className="timeline-bars"><span/><span/><span/><span/></div></div>
+  if (type === 'radiograph') return <div className="artwork artwork-radiograph" aria-hidden="true"><div className="scan-frame"><i/><i/><i/><b/></div><span className="scan-sweep"/></div>
+  if (type === 'finance') return <div className="artwork artwork-finance" aria-hidden="true"><div className="finance-ring"><i/></div><div className="finance-ledger"><span/><span/><span/><span/></div></div>
+  return <div className="artwork artwork-vision" aria-hidden="true"><span className="vision-frame vision-frame-a"/><span className="vision-frame vision-frame-b"/><span className="vision-crosshair"/><i className="vision-corner"/></div>
+}
+
 function AgenticFlow() {
   const steps = [
     ['01', 'User query', 'The request or task, expressed in natural language.'],
@@ -73,7 +84,7 @@ function AgenticFlow() {
 }
 
 function ProjectCard({ project, index, onOpen }) {
-  return <Reveal className={`project-card accent-${project.accent}`} delay={(index % 2) * 0.08}><button className="project-hit" onClick={() => onOpen(project)} aria-label={`Read about ${project.title}`}><div className="project-visual"><div className="visual-grid"/><div className="visual-shape"><Code2 size={42}/></div><span className="project-count">{String(index + 1).padStart(2, '0')}</span><ArrowUpRight size={19} className="project-open"/></div><div className="project-content"><span className="project-type">{project.type}</span><h3>{project.title}</h3><p>{project.description}</p><div className="tag-list">{project.technologies.slice(0, 4).map(tag => <span key={tag}>{tag}</span>)}</div></div></button><div className="project-footer">{project.github ? <a href={project.github} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}><Github size={15}/> View repository <ExternalLink size={12}/></a> : <span className="private-note">{project.title.startsWith('Delta') ? 'Prototype · details available' : 'Repository link not listed'}</span>}</div></Reveal>
+  return <Reveal className={`project-card accent-${project.accent}`} delay={(index % 2) * 0.08}><button className="project-hit" onClick={() => onOpen(project)} aria-label={`Read about ${project.title}`}><div className="project-visual"><div className="visual-grid"/><ProjectArtwork type={project.visual}/><span className="project-count">{String(index + 1).padStart(2, '0')}</span><span className="visual-label">SCHEMATIC / NOT A SCREENSHOT</span><ArrowUpRight size={19} className="project-open"/></div><div className="project-content"><span className="project-type">{project.type}</span><h3>{project.title}</h3><p>{project.description}</p><div className="tag-list">{project.technologies.slice(0, 4).map(tag => <span key={tag}>{tag}</span>)}</div></div></button><div className="project-footer">{project.github ? <a href={project.github} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}><Github size={15}/> View repository <ExternalLink size={12}/></a> : <span className="private-note">{project.title.startsWith('Delta') ? 'Prototype · details available' : 'Repository link not listed'}</span>}</div></Reveal>
 }
 
 function Projects() {
