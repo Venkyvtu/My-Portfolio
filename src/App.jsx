@@ -26,8 +26,22 @@ function About() {
 }
 
 function Background() {
+  const lineRef = React.useRef(null)
+  useEffect(() => {
+    const el = lineRef.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let ctx
+    import('gsap').then(({ default: gsap }) => import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+      gsap.registerPlugin(ScrollTrigger)
+      ctx = gsap.context(() => {
+        gsap.fromTo(el, { scaleY: 0 }, { scaleY: 1, ease: 'none', transformOrigin: 'top center',
+          scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 20%', scrub: 0.6 } })
+      })
+    }))
+    return () => ctx?.revert()
+  }, [])
   return <section className="content-section section-wrap" id="experience"><SectionHeading index="02" eyebrow="The path so far" title="Learning by doing." note="A foundation in engineering, strengthened through hands-on work and continuous curiosity." />
-    <div className="background-grid"><div className="subsection" id="education"><div className="subsection-title"><GraduationCap size={18}/><h3>Education</h3></div><div className="timeline">{education.map((item, i) => <Reveal className="timeline-item" key={item.school} delay={i * 0.08}><span className="timeline-dot"/><span className="timeline-date">{item.period}</span><h4>{item.school}</h4><p>{item.degree}</p><span className="timeline-result">{item.result}</span></Reveal>)}</div></div>
+    <div className="background-grid"><div className="subsection" id="education"><div className="subsection-title"><GraduationCap size={18}/><h3>Education</h3></div><div className="timeline" ref={lineRef}>{education.map((item, i) => <Reveal className="timeline-item" key={item.school} delay={i * 0.08}><span className="timeline-dot"/><span className="timeline-date">{item.period}</span><h4>{item.school}</h4><p>{item.degree}</p><span className="timeline-result">{item.result}</span></Reveal>)}</div></div>
       <div className="subsection experience-subsection"><div className="subsection-title"><BriefcaseBusiness size={18}/><h3>Experience</h3></div><Reveal className="experience-card"><span className="experience-date">PROFESSIONAL / TRAINING</span><h4>{experience.company}</h4><p>{experience.description}</p><div className="tag-list">{experience.tags.map(tag => <span key={tag}>{tag}</span>)}</div></Reveal></div></div>
   </section>
 }
@@ -101,6 +115,13 @@ function Contact() {
 export default function App() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    /* scroll progress bar */
+    const bar = document.getElementById('scroll-bar')
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      if (bar) bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     let lenis
     let raf
     let ctx
@@ -114,7 +135,6 @@ export default function App() {
       if (cancelled) return
       gsap.registerPlugin(ScrollTrigger)
       ctx = gsap.context(() => {
-        gsap.fromTo('.hero-copy > *', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out', delay: 0.15 })
         gsap.utils.toArray('.section-heading').forEach(heading => {
           gsap.fromTo(heading, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', scrollTrigger: { trigger: heading, start: 'top 84%', once: true } })
         })
@@ -126,8 +146,8 @@ export default function App() {
       raf = requestAnimationFrame(tick)
     })
     document.addEventListener('visibilitychange', onVisibility)
-    return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisibility); cancelAnimationFrame(raf); lenis?.destroy(); ctx?.revert() }
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisibility); cancelAnimationFrame(raf); lenis?.destroy(); ctx?.revert(); window.removeEventListener('scroll', onScroll) }
   }, [])
-  return <><a className="skip-link" href="#main">Skip to content</a><Intro/><AuraNavbar/><main id="main"><HeroEntry/><About/><Background/><Skills/><AgenticFlow/><Projects/><Recognition/><Contact/></main><footer className="site-footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">VB</span><span>Banka<span className="brand-muted">/</span>V</span></a><p>Thoughtfully built, with curiosity at the center.</p><span>© {new Date().getFullYear()} Banka Venkateswarlu</span></footer></>
+  return <><a className="skip-link" href="#main">Skip to content</a><div id="scroll-bar" aria-hidden="true" /><Intro/><AuraNavbar/><main id="main"><HeroEntry/><About/><Background/><Skills/><AgenticFlow/><Projects/><Recognition/><Contact/></main><footer className="site-footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">VB</span><span>Banka<span className="brand-muted">/</span>V</span></a><p>Thoughtfully built, with curiosity at the center.</p><span>© {new Date().getFullYear()} Banka Venkateswarlu</span></footer></>
 }
 

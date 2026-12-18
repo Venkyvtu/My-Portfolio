@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowDown, ChevronDown, ExternalLink } from 'lucide-react'
 import { profile } from '../data/portfolio.js'
+
+const HeroScene = lazy(() => import('../scenes/HeroScene.jsx'))
 
 /* ─── animation variants ─────────────────────────────────────────────────── */
 const ease = [0.22, 1, 0.36, 1]
@@ -75,7 +77,7 @@ export default function HeroEntry() {
   const animate = reduced ? false : 'show'
 
   return (
-    <section className="he-root" id="home" aria-label="Hero">
+    <section className="he-root hero" id="home" aria-label="Hero">
       {/* ── film grain overlay ── */}
       <div className="he-grain" aria-hidden="true" />
 
@@ -95,6 +97,15 @@ export default function HeroEntry() {
           <div className="he-grid" aria-hidden="true" />
         </motion.div>
       </div>
+
+      {/* ── 3-D scene — lazy, behind content, aria-hidden ── */}
+      {!reduced && (
+        <div className="he-scene hero-art-wrap" aria-hidden="true">
+          <Suspense fallback={null}>
+            <HeroScene />
+          </Suspense>
+        </div>
+      )}
 
       {/* ── content ── */}
       <div className="he-content">
